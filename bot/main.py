@@ -4,20 +4,13 @@ LumoGo Telegram bot (aiogram 3).
 Запускается как отдельный процесс от Mini App:
     python bot/main.py                # long polling
     TELEGRAM_WEBHOOK_URL=... python bot/main.py
-
-Функции: открытие Mini App, уведомления, ссылки на профиль/заказы/кабинет
-продавца/поддержку. Уведомления платформы пишутся в таблицу `notifications`
-и синхронизируются с ботом (notify() в src/server/notifications.ts).
 """
-
-from __future__ import annotations
 
 import asyncio
 import logging
 import os
 
-from aiogram import Bot, Dispatcher, F
-from aiogram.client.default import DefaultBotProperties
+from aiogram import Bot, Dispatcher
 from aiogram.filters import CommandObject, CommandStart
 from aiogram.types import (
     InlineKeyboardButton,
@@ -26,48 +19,12 @@ from aiogram.types import (
     WebAppInfo,
 )
 
-BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-WEBAPP_URL = os.environ.get("APP_URL", "https://lumogoda.vercel.app")
-WEBHOOK_URL = os.environ.get("TELEGRAM_WEBHOOK_URL", "")
-WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://lumogo.vercel.app").rstrip("/")
+WEBHOOK_URL = os.getenv("TELEGRAM_WEBHOOK_URL", "")
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("lumogo-bot")
-
-
-def main_keyboard() -> InlineKeyboardMarkup:
-    """Клавиатура со ссылками на разделы Mini App."""
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="🚀 Открыть LumoGo", web_app=WebAppInfo(url=WEBAPP_URL))],
-            [
-                InlineKeyboardButton(text="👤 Профиль", url=f"{WEBAPP_URL}/profile"),
-                InlineKeyboardButton(text="📦 Заказы", url=f"{WEBAPP_URL}/orders"),
-            ],
-            [
-                InlineKeyboardButton(text="🏬 Кабинет продавца", url=f"{WEBAPP_URL}/seller"),
-                InlineKeyboardButton(text="🎧 Поддержка", url=f"{WEBAPP_URL}/support"),
-            ],
-        ]
-    )
-
-
-HELP_TEXT = (
-    "<b>LumoGo</b> — маркетплейс цифровых товаров и услуг.\n\n"
-    "Команды:\n"
-    "/start — открыть приложение\n"
-    "/help — справка\n"
-    "/profile — профиль\n"
-    "/orders — мои заказы\n"
-    "/support — поддержка\n\n"
-    "Платежи работают в тестовом режиме. Разрешены только легальные цифровые товары."
-)
-
-
-def build_bot() -> Bot:
-    if not BOT_TOKEN:
-        raise SystemExit("TELEGRAM_BOT_TOKEN is required")
-    return Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
+logger = logging.getLogger("lumogo.bot")
 
 
 def build_dispatcher() -> Dispatcher:
@@ -77,51 +34,64 @@ def build_dispatcher() -> Dispatcher:
     async def start(message: Message, command: CommandObject) -> None:
         deep_link = f"{WEBAPP_URL}/?ref={command.args}" if command.args else WEBAPP_URL
         await message.answer(
-            "Добро пожаловать в <b>LumoGo</b>!",
+            "✨ <b>LumoGo</b> — цифровой маркетплейс\n\n"
+            "Находите цифровые товары и услуги, сохраняйте избранное "
+            "и следите за заказами в одном месте.\n\n"
+            "<i>Выберите раздел ниже, чтобы начать.</i>",
             reply_markup=InlineKeyboardMarkup(
                 inline_keyboard=[
-                    [InlineKeyboardButton(text="🚀 Открыть LumoGo", web_app=WebAppInfo(url=deep_link))],
-                    [InlineKeyboardButton(text="🎧 Поддержка", url=f"{WEBAPP_URL}/support")],
+                    [
+                        InlineKeyboardButton(
+                            text="🚀 Открыть маркетплейс",
+                            web_app=WebAppInfo(url=deep_link),
+                        )
+                    ],
+                    [
+                        InlineKeyboardButton(
+                            text="🛍 Каталог",
+                            url=f"{WEBAPP_URL}/catalog",
+                        ),
+                        InlineKeyboardButton(
+                            text="👤 Профиль",
+                            url=f"{WEBAPP_URL}/profile",
+                        ),
+                    ],
+                    [
+                        InlineKeyboardButton(
+                            text="📦 Заказы",
+                            url=f"{WEBAPP_URL}/orders",
+                        ),
+                        InlineKeyboardButton(
+                            text="🎧 Поддержка",
+                            url=f"{WEBAPP_URL}/support",
+                        ),
+                    ],
                 ]
             ),
         )
 
-    @dp.message(F.text == "/help")
-    async def help_command(message: Message) -> None:
-        await message.answer(HELP_TEXT, reply_markup=main_keyboard())
-
-    @dp.message(F.text == "/profile")
-    async def profile(message: Message) -> None:
-        await message.answer("👤 Ваш профиль:", reply_markup=main_keyboard())
-
-    @dp.message(F.text == "/orders")
-    async def orders(message: Message) -> None:
-        await message.answer("📦 Ваши заказы:", reply_markup=main_keyboard())
-
-    @dp.message(F.text == "/support")
-    async def support(message: Message) -> None:
-        await message.answer("🎧 Поддержка LumoGo:", reply_markup=main_keyboard())
-
     return dp
 
 
-async def run_polling(bot: Bot, dp: Dispatcher) -> None:
-    await bot.delete_webhook(drop_pending_updates=True)
-    logger.info("LumoGo bot started (polling)")
-    await dp.start_polling(bot)
+async def main() -> None:
+    if not BOT_TOKEN:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN is not configured")
 
-
-async def run_webhook(bot: Bot, dp: Dispatcher) -> None:
-    await bot.set_webhook(WEBHOOK_URL, secret_token=WEBHOOK_SECRET or None)
-    logger.info("LumoGo bot started (webhook: %s)", WEBHOOK_URL)
-    await dp.start_polling(bot)  # локальная обработка обновлений из очереди
-
-
-def main() -> None:
-    bot = build_bot()
+    bot = Bot(BOT_TOKEN)
     dp = build_dispatcher()
-    asyncio.run(run_webhook(bot, dp) if WEBHOOK_URL else run_polling(bot, dp))
+
+    try:
+        if WEBHOOK_URL:
+            await bot.set_webhook(WEBHOOK_URL)
+            logger.info("Webhook configured")
+            await asyncio.Event().wait()
+        else:
+            await bot.delete_webhook(drop_pending_updates=True)
+            logger.info("Starting LumoGo bot polling")
+            await dp.start_polling(bot)
+    finally:
+        await bot.session.close()
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
