@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --radius-card: 1.25rem;
+  --font-sans: var(--font-app);
+}
+
+:root,
+:root[data-theme="dark"] {
+  --bg: #0d0d0d;
+  --card: #151515;
+  --surface: #202020;
+  --accent: #00f5d4;
+  --accent-2: #f15bb5;
+  --text: #ffffff;
+  --muted: #a0a0a0;
+  --border: #2a2a2a;
+  --success: #22c55e;
+  --warning: #fbbf24;
+  --danger: #ef4444;
+  --glow: 0 0 22px rgba(0, 245, 212, 0.18);
+  --font-app: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f5f7f8;
+  --card: #ffffff;
+  --surface: #eef1f3;
+  --accent: #00b8a0;
+  --accent-2: #c8328f;
+  --text: #0d0d0d;
+  --muted: #5f6b72;
+  --border: #dfe4e8;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --glow: 0 0 18px rgba(0, 184, 160, 0.14);
+  color-scheme: light;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-app);
+  -webkit-tap-highlight-color: transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+.glow {
+  box-shadow: var(--glow);
+}
+
+.neon-text {
+  color: var(--accent);
+  text-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+}
+
+.grid-bg {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(0, 245, 212, 0.08), transparent 45%),
+    radial-gradient(circle at 88% 4%, rgba(241, 91, 181, 0.08), transparent 40%);
+}
+
+@keyframes lumo-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade {
+  animation: lumo-fade 0.28s ease-out both;
+}
+
+@keyframes lumo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: lumo-spin 0.9s linear infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
