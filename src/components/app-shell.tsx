@@ -1,3 +1,5 @@
+" +
+"```tsx
 "use client";
 
 import Link from "next/link";
@@ -177,9 +179,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isSeller = Boolean(user?.seller);
 
   return (
-    <div className="grid-bg min-h-dvh">
-      <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+    <div className="grid-bg min-h-dvh selection:bg-accent/20">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-bg/75 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-accent text-black glow">
               <span className="text-lg font-black">L</span>
@@ -246,8 +248,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-6xl gap-6 px-4 pb-28 pt-4 md:pb-10">
-        <aside className="hidden w-60 shrink-0 flex-col gap-6 md:flex">
+      <div className="mx-auto flex max-w-7xl gap-6 px-4 pb-28 pt-5 md:pb-12 md:pt-7">
+        <aside className="hidden w-60 shrink-0 flex-col gap-6 rounded-[1.75rem] border border-border/70 bg-card/55 p-3 shadow-xl shadow-black/10 backdrop-blur-xl md:flex">
           <NavLinks items={NAV} pathname={pathname} />
           {isSeller && (
             <div>
@@ -269,7 +271,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/95 backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-bg/85 shadow-[0_-12px_35px_rgba(0,0,0,.22)] backdrop-blur-xl md:hidden">
         <div className="mx-auto flex max-w-lg items-stretch justify-between px-2 py-1.5">
           {[
             { href: "/", key: "nav.home", icon: "🏠" },
