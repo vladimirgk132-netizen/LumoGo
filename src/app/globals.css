@@ -1,5 +1,86 @@
+```css
+@import "tailwindcss";
 
-/* LumoGo visual refresh: refined surfaces, depth and interaction states */
+@theme {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+}
+
+:root {
+  --bg: #0d0d0d;
+  --card: #151515;
+  --surface: #202020;
+  --accent: #00f5d4;
+  --accent-2: #f15bb5;
+  --text: #f5f5f5;
+  --muted: #929292;
+  --border: #292929;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.glow {
+  box-shadow: 0 0 24px rgba(0, 245, 212, 0.12);
+}
+
+.neon-text {
+  text-shadow: 0 0 18px rgba(0, 245, 212, 0.3);
+}
+
+@keyframes lumo-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 :root {
   --glow: 0 0 28px rgba(0,245,212,.12);
 }
