@@ -27,7 +27,7 @@ from aiogram.types import (
 )
 
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-WEBAPP_URL = os.environ.get("APP_URL", "http://localhost:3000")
+WEBAPP_URL = os.environ.get("APP_URL", "https://lumogoda.vercel.app")
 WEBHOOK_URL = os.environ.get("TELEGRAM_WEBHOOK_URL", "")
 WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
 
