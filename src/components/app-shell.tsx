@@ -1,5 +1,3 @@
-" +
-"```tsx
 "use client";
 
 import Link from "next/link";
@@ -158,6 +156,19 @@ function LoginModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
+
+function MobileNavIcon({ name }: { name: "home" | "catalog" | "cart" | "orders" | "profile" }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const paths = {
+    home: <><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-4v6H5A1.5 1.5 0 0 1 3.5 19z" /></>,
+    catalog: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.2 4.2M8 10.8h5.6M10.8 8v5.6" /></>,
+    cart: <><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 1.9-1.5L20 8H6" /><circle cx="9.5" cy="19" r="1" /><circle cx="17" cy="19" r="1" /></>,
+    orders: <><path d="M6 3.5h9l4 4v13H6z" /><path d="M15 3.5v4h4M9 12h7M9 15.5h7" /></>,
+    profile: <><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></>,
+  };
+  return <svg viewBox="0 0 24 24" className="h-[21px] w-[21px]" aria-hidden="true" {...common}>{paths[name]}</svg>;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t, locale, setLocale } = useI18n();
@@ -271,14 +282,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-bg/85 shadow-[0_-12px_35px_rgba(0,0,0,.22)] backdrop-blur-xl md:hidden">
-        <div className="mx-auto flex max-w-lg items-stretch justify-between px-2 py-1.5">
+      <nav className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#0b0d0d]/95 shadow-[0_-12px_35px_rgba(0,0,0,.32)] backdrop-blur-2xl md:hidden">
+        <div className="mx-auto flex max-w-lg items-stretch justify-around px-2 pb-[max(7px,env(safe-area-inset-bottom))] pt-2">
           {[
-            { href: "/", key: "nav.home", icon: "🏠" },
-            { href: "/catalog", key: "nav.catalog", icon: "🧭" },
-            { href: "/cart", key: "nav.cart", icon: "🛒", badge: cart.count },
-            { href: "/orders", key: "nav.orders", icon: "📦" },
-            { href: "/profile", key: "nav.profile", icon: "👤" },
+            { href: "/", key: "nav.home", icon: "home" as const },
+            { href: "/catalog", key: "nav.catalog", icon: "catalog" as const },
+            { href: "/cart", key: "nav.cart", icon: "cart" as const, badge: cart.count },
+            { href: "/orders", key: "nav.orders", icon: "orders" as const },
+            { href: "/profile", key: "nav.profile", icon: "profile" as const },
           ].map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
@@ -286,17 +297,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cx(
-                  "relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10px]",
-                  active ? "text-accent" : "text-muted",
+                  "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition",
+                  active ? "text-accent" : "text-muted hover:text-text",
                 )}
               >
-                <span className="text-lg">{item.icon}</span>
-                {t(item.key)}
-                {item.badge ? (
-                  <span className="absolute right-1 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent2 px-1 text-[9px] text-white">
-                    {item.badge}
-                  </span>
-                ) : null}
+                <span className={cx("relative flex h-8 w-10 items-center justify-center rounded-xl transition", active && "bg-accent/10")}>
+                  <MobileNavIcon name={item.icon} />
+                  {item.badge ? (
+                    <span className="absolute -right-0.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent2 px-1 text-[9px] font-bold text-white">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="truncate">{t(item.key)}</span>
               </Link>
             );
           })}
